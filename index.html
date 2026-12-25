@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Income &amp; Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Income &amp; Expense Tracker</h1>
+        <p class="subtitle">Personal cash flow ledger</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="currency-control">
+          <label for="target-currency" class="sr-only">Display balance in second currency</label>
+          <select id="target-currency" aria-label="Convert balance currency">
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="INR">INR (₹)</option>
+            <option value="CAD">CAD ($)</option>
+            <option value="JPY">JPY (¥)</option>
+          </select>
+        </div>
+
+        <button type="button" id="export-csv-btn" class="btn btn-secondary">
+          Export CSV
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="btn btn-secondary"
+          aria-pressed="false"
+          aria-label="Toggle dark mode"
+        >
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Summary Cards Section -->
+    <section class="summary-section" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="sr-only">Financial Summary</h2>
+      <div class="summary-grid">
+        <article class="summary-card card-income">
+          <span class="summary-label">Total Income</span>
+          <strong id="total-income" class="summary-value">$0.00</strong>
+        </article>
+
+        <article class="summary-card card-expense">
+          <span class="summary-label">Total Expenses</span>
+          <strong id="total-expenses" class="summary-value">$0.00</strong>
+        </article>
+
+        <article class="summary-card card-balance">
+          <div class="balance-header">
+            <span class="summary-label">Current Balance</span>
+            <span id="converted-balance" class="converted-badge" aria-live="polite">
+              Loading rate...
+            </span>
+          </div>
+          <strong id="net-balance" class="summary-value">$0.00</strong>
+        </article>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Transaction Form Section -->
+      <section class="panel form-section" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <h2 id="form-heading">Add Transaction</h2>
+          <button type="button" id="cancel-edit-btn" class="btn-link hidden">
+            Cancel edit
+          </button>
+        </div>
+
+        <form id="transaction-form" novalidate>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <input
+              type="text"
+              id="description"
+              name="description"
+              placeholder="e.g., Monthly salary, Grocery run"
+              maxlength="80"
+              required
+            >
+            <span id="description-error" class="error-message" role="alert"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="amount">Amount (USD)</label>
+              <input
+                type="number"
+                id="amount"
+                name="amount"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                required
+              >
+              <span id="amount-error" class="error-message" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="type">Type</label>
+              <select id="type" name="type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <span id="type-error" class="error-message" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Investments">Investments</option>
+                <option value="Housing">Housing</option>
+                <option value="Food">Food &amp; Dining</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Other">Other</option>
+              </select>
+              <span id="category-error" class="error-message" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="date">Date</label>
+              <input type="date" id="date" name="date" required>
+              <span id="date-error" class="error-message" role="alert"></span>
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
+            Add Transaction
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Category Breakdown + Transaction List -->
+      <div class="records-column">
+        <section class="panel breakdown-section" aria-labelledby="breakdown-heading">
+          <div class="panel-header">
+            <h2 id="breakdown-heading">Expense Breakdown</h2>
+            <span id="breakdown-total" class="muted-meta"></span>
+          </div>
+          <div id="category-chart" class="category-chart">
+            <p class="empty-chart-msg">Add an expense to see category distribution.</p>
+          </div>
+        </section>
+
+        <section class="panel list-section" aria-labelledby="list-heading">
+          <div class="panel-header list-header">
+            <h2 id="list-heading">Transactions</h2>
+            <span id="transaction-count" class="muted-meta">0 entries</span>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="filter-bar">
+            <div class="filter-field search-field">
+              <label for="search-input" class="sr-only">Search transactions</label>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Search description..."
+              >
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-type" class="sr-only">Filter by type</label>
+              <select id="filter-type">
+                <option value="all">All Types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expenses</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-category" class="sr-only">Filter by category</label>
+              <select id="filter-category">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Transaction List & Empty State -->
+          <ul id="transaction-list" class="transaction-list" aria-live="polite"></ul>
+
+          <div id="empty-state" class="empty-state">
+            <p class="empty-title">No transactions yet</p>
+            <p class="empty-subtitle">
+              Use the form to record your first income or expense entry.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Income &amp; Expense Tracker &mdash; Built with semantic HTML5, CSS3, and vanilla ES6+ JavaScript.</p>
+      <p class="footer-note">Data is saved locally in your browser via <code>localStorage</code>.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
