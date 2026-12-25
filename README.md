@@ -4,7 +4,7 @@ A responsive, browser-based personal cash flow tracker built with semantic HTML5
 
 ## Live Demo
 
-- **Live Link:** _Add your GitHub Pages / Netlify / Vercel URL here after deploying_
+- **Live Link:** https://expense-tracker-gcghghcd.netlify.app
 
 ## Features
 
@@ -42,17 +42,13 @@ Expense_Tracker/
 
 1. Clone the repository:
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/TejaswiniBasavaraj06/Expense_Tracker.git
    cd Expense_Tracker
    ```
 2. Open `index.html` directly in any modern browser, or serve it locally:
    ```bash
    npx serve .
    ```
-
-## Screenshots
-
-_Add desktop and mobile screenshots here before final submission._
 
 ## AI Usage Note
 
